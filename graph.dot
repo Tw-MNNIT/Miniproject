@@ -1,0 +1,27 @@
+digraph G {
+  rankdir=TB; nodesep=0.5; ranksep=0.55;
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=12, fillcolor="#EEF2FF", color="#4F46E5", margin="0.2,0.1"];
+  edge [fontname="Helvetica", fontsize=10, color="#555555"];
+  START [shape=circle, fillcolor="#E5E7EB", color="#6B7280", width=0.7, fixedsize=true];
+  END   [shape=doublecircle, fillcolor="#E5E7EB", color="#6B7280", width=0.7, fixedsize=true];
+  classify [label="classify\n(category + urgency)"];
+  billing_handler   [label="billing_handler\n(+ lookup_order tool)", fillcolor="#FEF3C7", color="#D97706"];
+  technical_handler [label="technical_handler"];
+  general_handler   [label="general_handler"];
+  reviewer [label="reviewer\n(score + feedback)", fillcolor="#DCFCE7", color="#16A34A"];
+  human_approval [label="human_approval\n(interrupt: approve / edit)", fillcolor="#FEE2E2", color="#DC2626"];
+  send_reply [label="send_reply"];
+
+  START -> classify;
+  classify -> billing_handler   [style=dashed, label="billing"];
+  classify -> technical_handler [style=dashed, label="technical"];
+  classify -> general_handler   [style=dashed, label="general"];
+  billing_handler -> reviewer; technical_handler -> reviewer; general_handler -> reviewer;
+  reviewer -> billing_handler   [style=dashed, color="#DC2626", fontcolor="#DC2626", label="fail & attempts<3\n(retry w/ feedback)", constraint=false];
+  reviewer -> technical_handler [style=dashed, color="#DC2626", constraint=false];
+  reviewer -> general_handler   [style=dashed, color="#DC2626", constraint=false];
+  reviewer -> human_approval [style=dashed, label="pass & billing,\nor attempts exhausted"];
+  reviewer -> send_reply     [style=dashed, label="pass & non-billing"];
+  human_approval -> send_reply;
+  send_reply -> END;
+}
